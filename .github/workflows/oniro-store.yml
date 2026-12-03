@@ -1,0 +1,18 @@
+name: Publish to the Oniro App Store
+on:
+  push:
+    tags: ['v*']
+    branches: [oniro-store]
+  workflow_dispatch:
+permissions:
+  id-token: write   # proves to the store which repository and commit this is
+  contents: write   # creates the GitHub release that hosts the package
+jobs:
+  publish:
+    uses: eclipse-oniro4openharmony/oniro-app-store-actions/.github/workflows/publish.yml@v1
+    with:
+      app-name: Telegram (Cangjie)
+      submodules: true
+      prebuild: scripts/oniro-store-prebuild.sh
+      build-timeout-minutes: 180
+      acls: ohos.permission.READ_CONTACTS,ohos.permission.WRITE_CONTACTS,ohos.permission.READ_IMAGEVIDEO,ohos.permission.PRIVACY_WINDOW

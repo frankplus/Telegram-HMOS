@@ -7,11 +7,15 @@
 # result into entry/libs/arm64-v8a so the next hvigor pass packs it.
 set -euo pipefail
 
-HERE=$(cd "$(dirname "$0")/../.." && pwd)
-APP=${APP:-$HERE/Telegram-HMOS}
-CJ=${CJ:-$HERE/cangjie-sdk-oh7.0}
-NATIVE=${NATIVE:-/home/mrfrank/setup-ohos-sdk/linux/26/native}
-SYS_IDS=${SYS_IDS:-$HOME/command-line-tools-26/sdk/default/openharmony/toolchains/id_defined.json}
+# CANGJIE_SDK: the unpacked Cangjie SDK (cangjie-sdk/, holding build-tools/
+#   and api/), e.g. from https://github.com/frankplus/cangjie-sdk-ohos/releases
+# OHOS_NDK_HOME: the OpenHarmony SDK's native/ directory.
+# OHOS_SYS_ID_DEFINED: that SDK's toolchains/id_defined.json (system resource
+#   ids; they only grow between API levels, so API 23's suit a 7.0 device).
+APP=${APP:-$(cd "$(dirname "$0")/.." && pwd)}
+CJ=${CANGJIE_SDK:?set CANGJIE_SDK to the unpacked Cangjie SDK}
+NATIVE=${OHOS_NDK_HOME:?set OHOS_NDK_HOME to the OpenHarmony SDK native directory}
+SYS_IDS=${OHOS_SYS_ID_DEFINED:-$NATIVE/../toolchains/id_defined.json}
 ENTRY=$APP/entry
 API=$CJ/api/lib/linux_ohos_aarch64_cjnative
 
