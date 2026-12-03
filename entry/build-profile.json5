@@ -6,9 +6,6 @@
         "enable": false
       }
     },
-    "cangjieOptions": {
-      "path": "./cjpm.toml"
-    },
     "nativeLib": {
       "filter": {
         "enableOverride": true
