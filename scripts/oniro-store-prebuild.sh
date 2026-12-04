@@ -38,6 +38,27 @@ cd "$APP"
 "$TOOLS/ohpm" install --all
 "$TOOLS/hvigorw" assembleHap --mode module -p product=default -p module=entry@default --no-daemon
 
+# Telegram API credentials, from the workflow's prebuild-secrets (repository
+# secret ONIRO_PREBUILD_SECRETS: TELEGRAM_API_ID=... and TELEGRAM_API_HASH=...
+# lines). They never enter the repository. Without them (pull requests from
+# forks, local builds) the app builds but cannot log in.
+config=entry/src/main/cangjie/core/mtproto/MTProtoConfig.cj
+if [ -n "${TELEGRAM_API_ID:-}${TELEGRAM_API_HASH:-}" ]; then
+  if [[ ! "${TELEGRAM_API_ID:-}" =~ ^[1-9][0-9]{0,9}$ ]] || [[ ! "${TELEGRAM_API_HASH:-}" =~ ^[0-9a-f]{32}$ ]]; then
+    echo "TELEGRAM_API_ID must be a number and TELEGRAM_API_HASH 32 hex digits" >&2
+    exit 1
+  fi
+  sed -i -e "s/^\(    public static let PROD_API_ID: Int64 = \)0\$/\1$TELEGRAM_API_ID/" \
+         -e "s/^\(    public static let PROD_API_HASH: String = \)\"\"\$/\1\"$TELEGRAM_API_HASH\"/" "$config"
+  if [ "$(grep -c -e "PROD_API_ID: Int64 = $TELEGRAM_API_ID\$" -e "PROD_API_HASH: String = \"$TELEGRAM_API_HASH\"\$" "$config")" != 2 ]; then
+    echo "could not set the credentials in $config" >&2
+    exit 1
+  fi
+  echo "Telegram API credentials set"
+else
+  echo "::warning::No Telegram API credentials (TELEGRAM_API_ID/TELEGRAM_API_HASH): the app will not be able to log in"
+fi
+
 export OHOS_SYS_ID_DEFINED=$OHOS_NDK_HOME/../toolchains/id_defined.json
 bash scripts/oniro-build-cangjie.sh
 

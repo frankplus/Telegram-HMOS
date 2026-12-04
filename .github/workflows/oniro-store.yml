@@ -9,10 +9,17 @@ permissions:
   contents: write   # creates the GitHub release that hosts the package
 jobs:
   publish:
-    uses: eclipse-oniro4openharmony/oniro-app-store-actions/.github/workflows/publish.yml@v1
+    # TODO: back to @v1 once v1 carries prebuild-secrets
+    # (eclipse-oniro4openharmony/oniro-app-store-actions branch prebuild-secrets);
+    # only @v1 earns the "Built from source" badge.
+    uses: eclipse-oniro4openharmony/oniro-app-store-actions/.github/workflows/publish.yml@abee1bbb49c2f6121325948ea423f3c1c866eec1
     with:
       app-name: Unofficial Telegram (Cangjie)
       submodules: true
       prebuild: scripts/oniro-store-prebuild.sh
       build-timeout-minutes: 180
       acls: ohos.permission.READ_CONTACTS,ohos.permission.WRITE_CONTACTS,ohos.permission.READ_IMAGEVIDEO,ohos.permission.PRIVACY_WINDOW
+    secrets:
+      # TELEGRAM_API_ID=... and TELEGRAM_API_HASH=... lines, see
+      # scripts/oniro-store-prebuild.sh.
+      prebuild-secrets: ${{ secrets.ONIRO_PREBUILD_SECRETS }}
